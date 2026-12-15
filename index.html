@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0B4A38">
+<meta name="description" content="S crédits : suivi des crédits clients, des versements et des rappels de recouvrement.">
+<title>S crédits</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="S crédits">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="lock" id="lock"><div class="lock-card"><p>Vérification de la licence…</p></div></div>
+
+<div class="wrap" id="app" hidden>
+  <section class="licbar" id="licBanner" role="status" hidden></section>
+
+  <main class="dash" id="homeView">
+    <div class="dash-top">
+      <div class="dash-head">
+        <div class="dash-brand"><span id="logoHead"></span><span class="dash-word">S CRÉDITS</span></div>
+        <button class="bell" type="button" id="btnBell" aria-label="Rappels de recouvrement"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bell-dot" id="bellDot" hidden></span></button>
+      </div>
+      <p class="home-hello" id="homeHello"></p>
+      <div class="tot-card"><span class="tot-lbl">Crédits Totaux</span><span class="tot-val" id="dTotal">0<small>FCFA</small></span></div>
+    </div>
+    <div class="dash-body">
+      <div class="duo">
+        <div class="mini enc"><span class="mini-lbl"><i class="ar up" aria-hidden="true">↑</i>Encaissé</span><span class="mini-val" id="dEnc">0 <small>FCFA</small></span></div>
+        <div class="mini rst"><span class="mini-lbl"><i class="ar down" aria-hidden="true">↓</i>Reste à payer</span><span class="mini-val" id="dRst">0 <small>FCFA</small></span></div>
+      </div>
+      <button class="encours" type="button" data-nav="credits" id="dEncours">
+        <span class="enc-ic" aria-hidden="true">🤝</span>
+        <span class="enc-tx"><strong id="dEncoursT">Aucun crédit en cours</strong><span id="dEncoursS">Ajoutez votre premier crédit</span></span>
+        <span class="hc-go" aria-hidden="true">›</span>
+      </button>
+      <section class="repart" aria-label="Répartition des crédits">
+        <h2><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>Répartition des crédits</h2>
+        <div class="repart-in">
+          <div class="donut" id="dDonut"></div>
+          <ul class="legend"><li><i class="dot g"></i><span>Payé<br><strong id="dPayePct">0 %</strong></span></li><li><i class="dot o"></i><span>Restant<br><strong id="dRestPct">0 %</strong></span></li></ul>
+        </div>
+      </section>
+      <div class="tiles" id="dTiles"></div>
+    </div>
+  </main>
+
+  <div class="view" id="creditsView" hidden>
+    <header class="top">
+      <div class="top-l">
+        <h2 class="view-title">Historique</h2>
+      </div>
+      <div class="top-acts">
+        <button class="btn" id="btnExport" type="button" data-ex="open" hidden>Exporter</button>
+        <button class="btn btn-primary" id="btnNew" type="button" aria-expanded="false" aria-controls="formPanel">+ Nouveau crédit</button>
+      </div>
+    </header>
+
+    <section class="summary" id="summary" aria-label="Synthèse"></section>
+
+    <section class="alerts" id="alerts" role="alert" hidden></section>
+
+    <section class="panel" id="formPanel" hidden>
+    <h2>Nouveau crédit</h2>
+    <form id="form" novalidate>
+      <div class="fields">
+        <div class="field full">
+          <label for="fNom">Nom du client</label>
+          <input id="fNom" type="text" autocomplete="off" placeholder="Ex. Koffi Yao">
+        </div>
+        <div class="field">
+          <label for="fTotal">Montant total dû (FCFA)</label>
+          <input id="fTotal" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex. 250000">
+        </div>
+        <div class="field">
+          <label for="fAvance">Avance versée (FCFA)</label>
+          <input id="fAvance" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+          <span class="hint">Laissez vide si le client n'a rien versé.</span>
+        </div>
+        <div class="field">
+          <label for="fRappel">Date de rappel de recouvrement</label>
+          <input id="fRappel" type="date">
+          <div class="chips" role="group" aria-label="Raccourcis de date">
+            <button class="chip" type="button" data-add="7">Dans 7 jours</button>
+            <button class="chip" type="button" data-add="15">Dans 15 jours</button>
+            <button class="chip" type="button" data-add="30">Dans 30 jours</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fTel">Téléphone (facultatif)</label>
+          <input id="fTel" type="tel" autocomplete="off" placeholder="Ex. 07 00 00 00 00">
+        </div>
+        <div class="field full">
+          <label for="fNote">Note (facultatif)</label>
+          <input id="fNote" type="text" autocomplete="off" placeholder="Ex. Marchandise livrée le 28 octobre">
+        </div>
+        <div class="field">
+          <label for="fRecto">Pièce d'identité, recto (photo)</label>
+          <input id="fRecto" type="file" accept="image/*">
+          <span class="hint">Photo réduite automatiquement et enregistrée uniquement sur cet appareil.</span>
+        </div>
+        <div class="field">
+          <label for="fVerso">Pièce d'identité, verso (facultatif)</label>
+          <input id="fVerso" type="file" accept="image/*">
+        </div>
+      </div>
+      <div class="live" aria-live="polite">
+        <span>Reste à payer après l'avance</span>
+        <strong id="liveReste">0 FCFA</strong>
+      </div>
+      <p class="form-error" id="formError" role="alert"></p>
+      <div class="dupbox" id="dupBox" hidden></div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Enregistrer le crédit</button>
+        <button class="btn" type="button" id="btnCancel">Annuler</button>
+      </div>
+    </form>
+  </section>
+
+    <div class="toolbar">
+    <div class="chips" role="group" aria-label="Filtrer les crédits" id="filters">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">Tous</button>
+      <button class="chip" type="button" data-filter="due" aria-pressed="false">À relancer</button>
+      <button class="chip" type="button" data-filter="paid" aria-pressed="false">Soldés</button>
+    </div>
+    <input class="search" id="search" type="search" placeholder="Rechercher un client" aria-label="Rechercher un client">
+  </div>
+
+  <section class="ledger" id="list" aria-label="Liste des crédits">
+    <div class="empty"><p>Chargement de vos crédits…</p></div>
+  </section>
+
+  <footer class="foot" id="foot"></footer>
+  </div>
+
+  <div class="view" id="profilView" hidden>
+    <header class="top">
+      <div class="top-l">
+        <h2 class="view-title">Paramètres</h2>
+      </div>
+    </header>
+    <div id="profilBody"></div>
+  </div>
+  <nav class="tabbar" id="tabbar" aria-label="Navigation">
+    <button type="button" data-nav="home" id="tabHome"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Accueil</span></button>
+    <button type="button" data-nav="credits" id="tabCredits"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Historique</span></button>
+    <button type="button" data-nav="profil" id="tabProfil"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.5 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg><span>Paramètres</span></button>
+  </nav>
+</div>
+
+<div class="overlay" id="overlay" role="alertdialog" aria-modal="true" aria-labelledby="ovTitle" hidden>
+  <div class="dialog" id="dialog"></div>
+</div>
+<div class="overlay admin-ov" id="exOv" role="dialog" aria-modal="true" aria-labelledby="exTitle" hidden>
+  <div class="dialog admin">
+    <h2 id="exTitle">Exporter mes crédits</h2>
+    <p class="hint">Copie de secours de <strong id="exCount"></strong> : montants dus, versements, dates et rappels. Gardez-la sur une clé USB, un e-mail ou un autre appareil.</p>
+    <div class="chips"><button class="btn btn-primary" type="button" data-ex="xlsx">Fichier Excel (.xlsx)</button><button class="btn btn-primary" type="button" data-ex="pdf">Fichier PDF</button></div>
+    <p class="hint">Les photos de pièces d'identité ne sont pas incluses dans ces fichiers.</p>
+    <button class="btn" type="button" data-ex="close">Fermer</button>
+  </div>
+</div>
+<div class="overlay admin-ov" id="syncOv" role="dialog" aria-modal="true" aria-labelledby="syTitle" hidden>
+  <div class="dialog admin" id="syDialog"></div>
+</div>
+<div class="overlay admin-ov" id="adminOv" role="dialog" aria-modal="true" aria-labelledby="adTitle" hidden>
+  <div class="dialog admin" id="adDialog"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* Filet de sécurité : si le démarrage reste bloqué, on affiche la vraie cause au lieu de « Vérification… » */
+(function () {
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function stuck() { var l = document.getElementById('lock'); return l && !l.hidden && /Vérification de la licence/.test(l.textContent || ''); }
+  function show(why) {
+    var l = document.getElementById('lock'); if (!l) return;
+    var ls = 'non', idb = 'non';
+    try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); ls = 'oui'; } catch (e) {}
+    try { if (window.indexedDB) idb = 'oui'; } catch (e) {}
+    l.innerHTML = '<div class="lock-card"><h2>Démarrage impossible</h2><p>' + esc(why) + '</p>' +
+      '<p class="muted">Adresse : ' + esc(location.protocol + '//' + (location.host || '(fichier)')) + '<br>IndexedDB : ' + idb + ' · localStorage : ' + ls + '<br>' + esc((navigator.userAgent || '').slice(0, 140)) + '</p>' +
+      '<button class="btn btn-primary" type="button" onclick="location.reload()">Réessayer</button></div>';
+  }
+  window.addEventListener('error', function (e) { setTimeout(function () { if (stuck()) show('Erreur : ' + (e.message || 'inconnue') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); }, 50); });
+  window.addEventListener('unhandledrejection', function (e) { setTimeout(function () { if (stuck()) show('Erreur : ' + ((e.reason && e.reason.message) || e.reason || 'inconnue')); }, 50); });
+  setTimeout(function () { if (stuck()) show('Le démarrage prend trop de temps.'); }, 10000);
+})();
+</script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+<script>
+  /* Fonctionnement hors ligne : le service worker ne s'active que sur http://localhost ou https:// */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
+</body>
+</html>
